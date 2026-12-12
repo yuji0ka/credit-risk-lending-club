@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de crédito</title>
+<meta name="claude:search" content="Simulador de concessão de crédito: preencha os dados de um pedido de empréstimo e veja a chance estimada de inadimplência e se o pedido seria aprovado ou recusado. Formulário à esquerda e painel de resultado com barra de risco, grupos de risco e os fatores que mais pesaram. Parecido com uma calculadora de score de crédito.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#191919,#eef0f3);--sub:light-dark(#5b6068,#a3a9b3);--line:light-dark(#dfe2e7,#2a303a);--field:light-dark(#f5f7fa,#171b22);--azul:light-dark(#257de0,#5aa2f0);--lar:light-dark(#d9561a,#f47230);--ok:light-dark(#0f7b4b,#3cc58a);--no:light-dark(#c0321e,#ff6b55)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+header{background:#1f6fd1;color:#fff;padding:28px 16px 24px}
+header div,main,footer{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 8px;font-weight:800}
+header p{margin:0;max-width:68ch;opacity:.92}
+main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px;padding:24px 16px 40px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:20px;margin:0 0 12px}
+fieldset{border:0;border-top:1px solid var(--line);margin:0 0 8px;padding:16px 0 8px}
+legend{font-weight:800;padding:0 8px 0 0}
+.campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:14px 18px}
+label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:15px}
+label small{font-weight:400;color:var(--sub);font-size:13px}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+input:invalid{border-color:var(--no)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+button{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:22px;border:1px solid var(--azul);background:transparent;color:var(--azul);cursor:pointer}
+button[aria-pressed=true]{background:var(--azul);color:#fff}
+.aviso{color:var(--lar);font-size:13px;font-weight:600;min-height:1em}
+aside{position:sticky;top:16px;align-self:start;border:1px solid var(--line);border-radius:14px;padding:22px}
+@media(max-width:860px){aside{position:static}}
+.decisao{display:flex;align-items:center;gap:12px;font-size:30px;font-weight:800;line-height:1.1}
+.decisao svg{width:40px;height:40px;flex:none}
+.aprov{color:var(--ok)}.recus{color:var(--no)}
+.chance{font-size:52px;font-weight:800;line-height:1.05;margin:14px 0 0}
+.sub{color:var(--sub);font-size:14px;margin:2px 0 0}
+.regua{position:relative;height:16px;border-radius:8px;margin:34px 0 26px;background:linear-gradient(90deg,color-mix(in srgb,var(--azul) 35%,transparent) var(--c),color-mix(in srgb,var(--lar) 40%,transparent) var(--c))}
+.regua .corte{position:absolute;top:-8px;bottom:-8px;width:2px;background:var(--ink);left:var(--c)}
+.regua .corte span{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:13px;white-space:nowrap;font-weight:600}
+.regua .ponto{position:absolute;top:50%;width:22px;height:22px;border-radius:50%;background:var(--ink);border:3px solid var(--bg);transform:translate(-50%,-50%);left:var(--p);transition:left .25s}
+.regua .esc{position:absolute;top:22px;font-size:13px;color:var(--sub)}
+.grupos{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;align-items:end;height:110px;margin-top:8px}
+.grupos div{background:var(--line);border-radius:4px 4px 0 0;position:relative}
+.grupos div.eu{background:var(--lar)}
+.grupos div span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:12px;color:var(--sub)}
+.eixo{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;text-align:center;font-size:13px;color:var(--sub)}
+h3{font-size:16px;margin:26px 0 6px}
+.fator{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 4.6em;gap:8px;align-items:center;font-size:14px;padding:3px 0}
+.barra{height:12px;position:relative}
+.barra i{position:absolute;top:0;bottom:0;border-radius:3px}
+.fator b{text-align:end;font-variant-numeric:tabular-nums}
+footer{padding:0 16px 40px;color:var(--sub);font-size:14px}
+footer p{max-width:80ch}
+@media(prefers-reduced-motion:reduce){.regua .ponto{transition:none}}
+</style>
+</head>
+<body>
+<header><div>
+<h1>Simulador de crédito</h1>
+<p>Preencha os dados de um pedido de empréstimo de 36 meses. O modelo XGBoost estima a chance de inadimplência e aprova o pedido se ela ficar até o ponto de corte de 23%.</p>
+</div></header>
+
+<main>
+<form id="form" novalidate>
+  <h2>Dados do pedido</h2>
+  <div class="presets" id="presets"></div>
+
+  <fieldset><legend>Pedido e cliente</legend><div class="campos">
+    <label>Valor do empréstimo (US$)<input id="loan" type="number" min="1000" max="40000" step="any" required></label>
+    <label>Renda anual (US$)<input id="annual_inc" type="number" min="1" step="any" required></label>
+    <label>Finalidade<select id="purpose"></select></label>
+    <label>Moradia<select id="home_ownership"></select></label>
+    <label>Anos no emprego<select id="emp_anos"></select></label>
+    <label>Dívidas mensais / renda mensal (%)<small>DTI, sem contar este empréstimo</small><input id="dti" type="number" min="0" max="100" step="any" required></label>
+  </div><p class="aviso" id="aviso_renda"></p></fieldset>
+
+  <fieldset><legend>Histórico de crédito</legend><div class="campos">
+    <label>Nota de crédito (FICO)<small>De 300 a 850</small><input id="fico_range_low" type="number" min="300" max="850" step="any" required></label>
+    <label>Anos de histórico de crédito<input id="anos_credito" type="number" min="0" max="80" step="any" required></label>
+    <label>Contas abertas nos últimos 24 meses<input id="acc_open_past_24mths" type="number" min="0" max="80" step="any" required></label>
+    <label>Meses desde a conta mais recente<input id="mo_sin_rcnt_tl" type="number" min="0" max="400" step="any" required></label>
+    <label>Meses desde a última consulta de crédito<small>Vazio se não houver consulta registrada</small><input id="mths_since_recent_inq" type="number" min="0" max="25" step="any"></label>
+    <label>Financiamentos imobiliários<input id="mort_acc" type="number" min="0" max="50" step="any" required></label>
+  </div><p class="aviso" id="aviso_fico"></p></fieldset>
+
+  <fieldset><legend>Uso do crédito</legend><div class="campos">
+    <label>Limite total de crédito (US$)<input id="tot_hi_cred_lim" type="number" min="0" step="any" required></label>
+    <label>Limite do crédito rotativo (US$)<small>Cartões e cheque especial</small><input id="total_rev_hi_lim" type="number" min="0" step="any" required></label>
+    <label>Contas rotativas ativas<input id="num_actv_rev_tl" type="number" min="0" max="60" step="any" required></label>
+    <label>% dos cartões acima de 75% do limite<small>Vazio se não informado</small><input id="percent_bc_gt_75" type="number" min="0" max="100" step="any"></label>
+  </div></fieldset>
+</form>
+
+<aside aria-live="polite">
+  <h2>Resultado</h2>
+  <div class="decisao" id="decisao"></div>
+  <p class="chance" id="chance"></p>
+  <p class="sub">chance estimada de não pagar o empréstimo</p>
+  <div class="regua" id="regua"><div class="corte"><span id="corte_txt"></span></div><div class="ponto"></div><span class="esc" style="left:0">0%</span><span class="esc" style="right:0" id="esc_max"></span></div>
+
+  <h3 id="grupo_txt"></h3>
+  <p class="sub" style="margin-bottom:22px">Inadimplência real de cada grupo de risco no teste (jul a dez/2015). Grupo 1 é o mais seguro.</p>
+  <div class="grupos" id="grupos"></div>
+  <div class="eixo" id="eixo"></div>
+
+  <h3>O que mais pesou</h3>
+  <p class="sub">Quanto a chance muda em relação a um cliente com o valor típico nessa informação, mantendo o restante.</p>
+  <div id="fatores"></div>
+</aside>
+</main>
+
+<footer>
+<p>Modelo treinado com empréstimos de 36 meses da Lending Club concedidos de jan/2013 a jun/2015 (AUC de 0,691 no teste). O ponto de corte de 23% foi escolhido pelo maior lucro, com custo do capital de 6%. Ferramenta de estudo, parte de um projeto de portfólio: não representa uma decisão real de crédito.</p>
+</footer>
+
+<script src="modelo.js"></script>
+<script>
+{
+const M = MODELO;
+for (const a of M.arvores) a.t = a.t.map(Math.fround);
+const pos = Object.fromEntries(M.colunas.map((c, i) => [c, i]));
+
+const FINALIDADES = {debt_consolidation: "Consolidar dívidas", credit_card: "Quitar cartão de crédito", home_improvement: "Reforma da casa",
+  major_purchase: "Compra grande", car: "Carro", medical: "Despesas médicas", small_business: "Pequeno negócio", moving: "Mudança",
+  vacation: "Férias", other: "Outra"};
+const MORADIAS = {MORTGAGE: "Imóvel financiado", RENT: "Aluguel", OWN: "Imóvel próprio quitado"};
+const EMPREGO = [["", "Não informado"], ["0", "Menos de 1 ano"], ...[1,2,3,4,5,6,7,8,9].map(n => [String(n), n + (n > 1 ? " anos" : " ano")]), ["10", "10 anos ou mais"]];
+const NOMES = {fico_range_low: "Nota de crédito (FICO)", annual_inc: "Renda anual", tot_hi_cred_lim: "Limite total de crédito",
+  total_rev_hi_lim: "Limite rotativo", acc_open_past_24mths: "Contas abertas em 24 meses", dti: "Dívidas / renda (DTI)",
+  emprestimo_renda: "Empréstimo / renda", mort_acc: "Financiamentos imobiliários", mo_sin_rcnt_tl: "Meses desde a conta mais recente",
+  percent_bc_gt_75: "% cartões acima de 75%", mths_since_recent_inq: "Meses desde a última consulta", anos_credito: "Anos de histórico",
+  num_actv_rev_tl: "Contas rotativas ativas", emp_anos: "Anos no emprego", purpose: "Finalidade", home_ownership: "Moradia"};
+const NUM = ["annual_inc", "dti", "fico_range_low", "anos_credito", "acc_open_past_24mths", "mo_sin_rcnt_tl", "mths_since_recent_inq",
+  "mort_acc", "tot_hi_cred_lim", "total_rev_hi_lim", "num_actv_rev_tl", "percent_bc_gt_75"];
+const OPCIONAIS = ["mths_since_recent_inq", "percent_bc_gt_75"];
+
+const $ = id => document.getElementById(id);
+const opcoes = (el, pares) => el.innerHTML = pares.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
+opcoes($("purpose"), Object.entries(FINALIDADES));
+opcoes($("home_ownership"), Object.entries(MORADIAS));
+opcoes($("emp_anos"), EMPREGO);
+
+const pct = (x, d = 1) => (x * 100).toLocaleString("pt-BR", {minimumFractionDigits: d, maximumFractionDigits: d}) + "%";
+
+function probabilidade(cli) {
+  const x = new Float32Array(M.colunas.length);
+  for (const c of M.colunas) if (c in cli && typeof cli[c] !== "string") x[pos[c]] = cli[c] == null ? -1 : cli[c];
+  for (const c of ["purpose", "home_ownership"]) { const j = pos[c + "_" + cli[c]]; if (j !== undefined) x[j] = 1; }
+  let s = M.base;
+  for (const a of M.arvores) { let n = 0; while (a.f[n] !== -1) n = x[a.f[n]] < a.t[n] ? a.l[n] : a.r[n]; s += a.t[n]; }
+  return 1 / (1 + Math.exp(-s));
+}
+
+function preencher(cli) {
+  for (const c of NUM) $(c).value = cli[c] == null ? "" : +cli[c].toFixed(c === "anos_credito" ? 1 : 2);
+  $("loan").value = Math.round(cli.emprestimo_renda * cli.annual_inc / 25) * 25;
+  $("purpose").value = cli.purpose; $("home_ownership").value = cli.home_ownership;
+  $("emp_anos").value = cli.emp_anos == null ? "" : String(Math.round(cli.emp_anos));
+}
+
+function ler() {
+  const cli = {};
+  for (const c of NUM) {
+    const v = $(c).value.trim();
+    if (v === "") { if (!OPCIONAIS.includes(c)) return null; cli[c] = null; }
+    else { const n = parseFloat(v); if (!isFinite(n)) return null; cli[c] = n; }
+  }
+  const loan = parseFloat($("loan").value);
+  if (!isFinite(loan) || !(cli.annual_inc > 0)) return null;
+  cli.emprestimo_renda = loan / cli.annual_inc;
+  cli.purpose = $("purpose").value; cli.home_ownership = $("home_ownership").value;
+  cli.emp_anos = $("emp_anos").value === "" ? null : +$("emp_anos").value;
+  return cli;
+}
+
+const ICONE_OK = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="currentColor"/><path d="M12 20.5l5.5 5.5L28.5 14" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICONE_NAO = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="currentColor"/><path d="M13.5 13.5l13 13M26.5 13.5l-13 13" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>';
+const ESCALA = 0.5;
+
+function atualizar() {
+  const cli = ler();
+  if (!cli) { $("decisao").className = "decisao"; $("decisao").textContent = "Preencha todos os campos"; $("chance").textContent = "–"; return; }
+  try { localStorage.setItem("simulador-credito", JSON.stringify(cli)); } catch (e) {}
+  const p = probabilidade(cli), aprova = p <= M.corte;
+  $("decisao").className = "decisao " + (aprova ? "aprov" : "recus");
+  $("decisao").innerHTML = (aprova ? ICONE_OK : ICONE_NAO) + (aprova ? "Empréstimo aprovado" : "Empréstimo recusado");
+  $("chance").textContent = pct(p);
+  $("regua").style.setProperty("--p", Math.min(p / ESCALA, 1) * 100 + "%");
+
+  const i = M.grupos.findIndex(x => p <= x.ate), grupo = i === -1 ? 9 : i;
+  $("grupo_txt").textContent = `Grupo de risco ${grupo + 1} de 10: ${pct(M.grupos[grupo].inadimplencia)} desses clientes não pagaram`;
+  [...$("grupos").children].forEach((d, i) => d.classList.toggle("eu", i === grupo));
+
+  $("aviso_renda").textContent = cli.emprestimo_renda > 0.5 ? `O empréstimo equivale a ${pct(cli.emprestimo_renda, 0)} da renda anual, acima do máximo visto nos dados (cerca de 50%).` : "";
+  $("aviso_fico").textContent = cli.fico_range_low < 660 ? "A Lending Club não aprovava FICO abaixo de 660: o modelo nunca viu esses clientes e os trata como FICO 660." : "";
+
+  const fat = Object.keys(NOMES).map(c => {
+    const alt = {...cli, [c]: M.tipico[c]};
+    return [c, p - probabilidade(alt)];
+  }).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 6);
+  const max = Math.max(...fat.map(f => Math.abs(f[1])), 0.01);
+  if (Math.abs(fat[0][1]) < 0.0005) { $("fatores").innerHTML = '<p class="sub">Todas as informações estão no valor típico: nenhuma muda a chance.</p>'; return; }
+  $("fatores").innerHTML = fat.filter(f => Math.abs(f[1]) >= 0.0005).map(([c, d]) => {
+    const w = Math.abs(d) / max * 50, cor = d > 0 ? "var(--lar)" : "var(--azul)";
+    const estilo = d > 0 ? `left:50%;width:${w}%` : `right:50%;width:${w}%`;
+    const txt = (d > 0 ? "+" : "−") + (Math.abs(d) * 100).toLocaleString("pt-BR", {minimumFractionDigits: 1, maximumFractionDigits: 1}) + " p.p.";
+    return `<div class="fator"><span>${NOMES[c]}</span><div class="barra"><i style="${estilo};background:${cor}"></i></div><b>${txt}</b></div>`;
+  }).join("");
+}
+
+// régua e grupos (fixos)
+$("regua").style.setProperty("--c", M.corte / ESCALA * 100 + "%");
+$("corte_txt").textContent = "corte " + pct(M.corte, 0);
+$("esc_max").textContent = pct(ESCALA, 0) + " ou mais";
+const topo = Math.max(...M.grupos.map(x => x.inadimplencia));
+$("grupos").innerHTML = M.grupos.map(x => `<div style="height:${x.inadimplencia / topo * 85}%"><span>${pct(x.inadimplencia, 0)}</span></div>`).join("");
+$("eixo").innerHTML = M.grupos.map((_, i) => `<span>${i + 1}</span>`).join("");
+
+// perfis prontos
+const PERFIS = {"Cliente típico": M.tipico, ...M.exemplos};
+$("presets").innerHTML = Object.keys(PERFIS).map(n => `<button type="button" aria-pressed="false">${n}</button>`).join("");
+const botoes = [...$("presets").children];
+botoes.forEach(b => b.addEventListener("click", () => {
+  preencher(PERFIS[b.textContent]); botoes.forEach(x => x.setAttribute("aria-pressed", x === b)); atualizar();
+}));
+$("form").addEventListener("input", () => { botoes.forEach(x => x.setAttribute("aria-pressed", "false")); atualizar(); });
+$("form").addEventListener("submit", e => e.preventDefault());
+
+let salvo = null;
+try { salvo = JSON.parse(localStorage.getItem("simulador-credito")); } catch (e) {}
+if (salvo && salvo.annual_inc) preencher(salvo); else { preencher(M.tipico); botoes[0].setAttribute("aria-pressed", "true"); }
+atualizar();
+}
+</script>
+</body>
+</html>
