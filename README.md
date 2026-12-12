@@ -2,6 +2,8 @@
 
 Modelo que estima a **chance de um cliente não pagar um empréstimo** usando apenas informações disponíveis no momento do pedido, e que transforma essa chance em uma **decisão de crédito orientada ao lucro**.
 
+**[Abrir o simulador de crédito](https://yuji0ka.github.io/credit-risk-lending-club/app/simulador.html)** · [EDA](https://yuji0ka.github.io/credit-risk-lending-club/01_EDA.html) · [Modelagem](https://yuji0ka.github.io/credit-risk-lending-club/02_modelagem.html)
+
 Dados reais de empréstimos da **Lending Club**, plataforma americana de crédito, com 546 mil empréstimos de 36 meses concedidos de 2013 a 2015.
 
 ## Resultado em resumo
@@ -18,7 +20,7 @@ Aplicado a um semestre que **não foi usado em nenhuma etapa do desenvolvimento*
 - **Modelo escolhido:** XGBoost ajustado, com AUC de **0,691** e KS de **0,277** no teste.
 - **Ordenação do risco:** a inadimplência vai de **3,1%** no grupo de clientes mais seguro a **32,0%** no mais arriscado, cerca de 10 vezes mais.
 - **Regra de decisão:** recusar pedidos com chance de inadimplência **acima de 23%**, corte escolhido por maximizar o lucro, e não por uma métrica estatística.
-- **Simulador:** a página [`app/simulador.html`](app/simulador.html) recebe os dados de um pedido e mostra se ele seria aprovado.
+- **Simulador:** a [página do simulador](https://yuji0ka.github.io/credit-risk-lending-club/app/simulador.html) recebe os dados de um pedido e mostra se ele seria aprovado.
 
 ![Inadimplência e lucro no teste](imagens/teste_grupos_lucro.png)
 
@@ -135,7 +137,7 @@ O **teste foi usado uma única vez**, na avaliação final. Todas as escolhas (v
 
 ## 4. Análise exploratória (EDA)
 
-Notebook: [`notebooks/01_EDA.ipynb`](notebooks/01_EDA.ipynb) (versão para leitura: [`01_EDA.html`](01_EDA.html)).
+Notebook: [`notebooks/01_EDA.ipynb`](notebooks/01_EDA.ipynb) ([versão para leitura no navegador](https://yuji0ka.github.io/credit-risk-lending-club/01_EDA.html)).
 
 ### Principais achados
 
@@ -175,7 +177,7 @@ As safras (grupos de empréstimos concedidos no mesmo semestre) pioraram: a inad
 
 ## 5. Tratamento dos dados
 
-Notebook: [`notebooks/02_modelagem.ipynb`](notebooks/02_modelagem.ipynb) (versão para leitura: [`02_modelagem.html`](02_modelagem.html)).
+Notebook: [`notebooks/02_modelagem.ipynb`](notebooks/02_modelagem.ipynb) ([versão para leitura no navegador](https://yuji0ka.github.io/credit-risk-lending-club/02_modelagem.html)).
 
 Cada tipo de modelo recebe o tratamento mais adequado, sempre **dentro de um pipeline**, para que faixas, pesos e codificações sejam calculados apenas com os dados de treino de cada rodada (sem vazamento).
 
@@ -342,7 +344,7 @@ As três mais importantes são **contas abertas em 24 meses**, **empréstimo / r
 
 ## 9. Simulador de crédito
 
-A página [`app/simulador.html`](app/simulador.html) roda o XGBoost final direto no navegador, sem Python nem servidor:
+O [simulador](https://yuji0ka.github.io/credit-risk-lending-club/app/simulador.html) roda o XGBoost final direto no navegador, sem Python nem servidor:
 
 1. Preencha os dados do pedido (valor, renda, finalidade, FICO, dívidas etc.), ou escolha um perfil pronto: cliente típico ou um dos três clientes reais do teste, de risco baixo, médio e alto.
 2. A página mostra na hora:
@@ -351,7 +353,7 @@ A página [`app/simulador.html`](app/simulador.html) roda o XGBoost final direto
    - o **grupo de risco** (1 a 10) e a inadimplência real desse grupo no teste;
    - **o que mais pesou**: quanto a chance muda quando cada informação é trocada pelo valor de um cliente típico.
 
-**Como abrir:** baixe a pasta `app/` e abra `simulador.html` no navegador (os dois arquivos, `simulador.html` e `modelo.js`, precisam estar juntos).
+**Como abrir:** acesse https://yuji0ka.github.io/credit-risk-lending-club/app/simulador.html. Para usar sem internet, baixe a pasta `app/` e abra `simulador.html` no navegador (os dois arquivos, `simulador.html` e `modelo.js`, precisam estar juntos).
 
 **Como funciona:** a última célula de código do `02_modelagem.ipynb` chama `exportar_simulador()`, que salva as 600 árvores do XGBoost em `app/modelo.js`. O simulador percorre essas árvores em JavaScript, exatamente como o XGBoost faz, e foi conferido contra as previsões do Python.
 
